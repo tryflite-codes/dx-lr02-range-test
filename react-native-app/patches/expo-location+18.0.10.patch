@@ -1,45 +1,36 @@
-*** Begin Patch
-*** Update File: node_modules/expo-location/src/LocationSubscribers.ts
-@@
--    delete this.callbacks[id];
--    ExpoLocation.removeWatchAsync(id);
--
--    if (Object.keys(this.callbacks).length === 0 && this.eventSubscription) {
--      LocationEventEmitter.removeSubscription(this.eventSubscription);
--      this.eventSubscription = null;
--    }
-+    delete this.callbacks[id];
-+    ExpoLocation.removeWatchAsync(id);
-+
-+    if (Object.keys(this.callbacks).length === 0 && this.eventSubscription) {
-+      // Support both legacy `removeSubscription` (native) and `.remove()` (web)
-+      if (typeof (LocationEventEmitter as any).removeSubscription === 'function') {
-+        (LocationEventEmitter as any).removeSubscription(this.eventSubscription);
-+      } else if (typeof this.eventSubscription.remove === 'function') {
-+        this.eventSubscription.remove();
-+      }
-+      this.eventSubscription = null;
-+    }
-*** End Patch
-
-*** Begin Patch
-*** Update File: node_modules/expo-location/build/LocationSubscribers.js
-@@
--        delete this.callbacks[id];
--        ExpoLocation.removeWatchAsync(id);
--        if (Object.keys(this.callbacks).length === 0 && this.eventSubscription) {
+diff --git a/node_modules/expo-location/build/LocationSubscribers.js b/node_modules/expo-location/build/LocationSubscribers.js
+index e528ff3..cb18bc8 100644
+--- a/node_modules/expo-location/build/LocationSubscribers.js
++++ b/node_modules/expo-location/build/LocationSubscribers.js
+@@ -47,7 +47,12 @@ class Subscriber {
+         delete this.callbacks[id];
+         ExpoLocation.removeWatchAsync(id);
+         if (Object.keys(this.callbacks).length === 0 && this.eventSubscription) {
 -            LocationEventEmitter.removeSubscription(this.eventSubscription);
--            this.eventSubscription = null;
--        }
-+        delete this.callbacks[id];
-+        ExpoLocation.removeWatchAsync(id);
-+        if (Object.keys(this.callbacks).length === 0 && this.eventSubscription) {
 +            // Support both legacy `removeSubscription` (native) and `.remove()` (web)
 +            if (typeof LocationEventEmitter.removeSubscription === 'function') {
 +                LocationEventEmitter.removeSubscription(this.eventSubscription);
 +            } else if (typeof this.eventSubscription.remove === 'function') {
 +                this.eventSubscription.remove();
 +            }
-+            this.eventSubscription = null;
-+        }
-*** End Patch
+             this.eventSubscription = null;
+         }
+     }
+diff --git a/node_modules/expo-location/src/LocationSubscribers.ts b/node_modules/expo-location/src/LocationSubscribers.ts
+index d96be64..0f5a07a 100644
+--- a/node_modules/expo-location/src/LocationSubscribers.ts
++++ b/node_modules/expo-location/src/LocationSubscribers.ts
+@@ -69,7 +69,12 @@ class Subscriber<
+     ExpoLocation.removeWatchAsync(id);
+ 
+     if (Object.keys(this.callbacks).length === 0 && this.eventSubscription) {
+-      LocationEventEmitter.removeSubscription(this.eventSubscription);
++      // Support both legacy `removeSubscription` (native) and `.remove()` (web)
++      if (typeof (LocationEventEmitter as any).removeSubscription === 'function') {
++        (LocationEventEmitter as any).removeSubscription(this.eventSubscription);
++      } else if (typeof this.eventSubscription.remove === 'function') {
++        this.eventSubscription.remove();
++      }
+       this.eventSubscription = null;
+     }
+   }
