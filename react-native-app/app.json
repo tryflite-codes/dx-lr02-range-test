@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "LoRa Range Test",
+    "slug": "lora-range-test",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.lorarangetest.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "This app needs location access to track your position and calculate distance from the start location during range testing.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "This app needs location access to track your position and calculate distance from the start location during range testing."
+      }
+    },
+    "android": {
+      "package": "com.lorarangetest.app",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
